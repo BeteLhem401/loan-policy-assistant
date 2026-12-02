@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Mini RAG</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 16px; }
+    textarea { width: 100%; padding: 8px; font-size: 16px; }
+    button { padding: 8px 20px; font-size: 16px; margin-top: 8px; cursor: pointer; }
+    #answer { margin-top: 20px; line-height: 1.6; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+</head>
+<body>
+  <h2>Ask me anything</h2>
+  <textarea id="question" rows="4"></textarea><br />
+  <button id="send">Send</button>
+  <div id="answer"></div>
+
+  <script>
+    const BACKEND_URL = "http://127.0.0.1:8000";
+
+    document.getElementById("send").addEventListener("click", async () => {
+      const text = document.getElementById("question").value;
+      const out = document.getElementById("answer");
+      out.textContent = "Thinking...";
+
+      try {
+        const res = await fetch(`${BACKEND_URL}/ask`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: text }),
+        });
+        if (!res.ok) throw new Error("Server error " + res.status);
+        const data = await res.json();
+        out.innerHTML = DOMPurify.sanitize(marked.parse(data.answer));
+      } catch (err) {
+        out.textContent = "Something went wrong: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
